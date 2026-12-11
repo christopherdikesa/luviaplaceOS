@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f2742"/><path d="M158 112h62v200h132v62H158z" fill="#fff"/><path d="M110 436c36-26 72-26 108 0s72 26 108 0 72-26 108 0" fill="none" stroke="#5b8def" stroke-width="16" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LuviaOS">
+<defs><linearGradient id="luvia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9d24"/><stop offset=".48" stop-color="#f0448b"/><stop offset="1" stop-color="#7028c8"/></linearGradient></defs>
+<path fill="url(#luvia)" d="M256 18C133 18 38 112 38 231c0 83 44 153 110 197l78 57c17 13 42 13 59-1l83-70c68-57 106-118 106-198C474 98 377 18 256 18Z"/>
+<path fill="#fff" d="M119 224c-8-4-7-16 2-19l246-84c14-5 26 9 18 22L254 365c-6 9-20 7-22-4l-14-89-99-48Zm112 35 18 87 57-88-75 1Z"/>
+</svg>

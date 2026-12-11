@@ -1,5 +1,5 @@
 /* Luvia OS — mode « Bureau ». Tout est préfixé body.os : le mode carte garde ses styles d'origine. */
-:root{--ac:#2563eb;--ac2:#1d4ed8;--acs:#eaf1ff;--osbg:#f4f7fb;--oline:#e6ebf3;--ok:#16a36a;--oks:#e4f6ee;--warn:#c2710c;--warns:#fff2dc;--bad:#d92d2d;--bads:#fdeaea}
+:root{--ac:#8b45c1;--ac2:#7135a8;--acs:#f4eaff;--osbg:#f4f7fb;--oline:#e6ebf3;--ok:#16a36a;--oks:#e4f6ee;--warn:#c2710c;--warns:#fff2dc;--bad:#d92d2d;--bads:#fdeaea}
 #side,#ostop{display:none}
 .stage{display:contents}
 .tbr{display:flex;align-items:center;gap:10px}
