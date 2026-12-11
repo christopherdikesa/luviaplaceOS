@@ -24,7 +24,8 @@ Object.assign(ICONS, {
   calendarClock: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v3l2 1"/>',
   planeTakeoff: '<path d="M2 22h20M3 17l18-5-5-4-4 1-4-7-2 1 2 7-5 2-2-2-2 1z"/>',
   creditCard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M7 15h3"/>',
-  handCoins: '<path d="M11 15h2a2 2 0 0 0 0-4H9a4 4 0 0 0-3 1l-3 2v5h11l7-5a2 2 0 0 0-2-3l-5 2"/><circle cx="16" cy="5" r="3"/><path d="M16 2v6"/>'
+  handCoins: '<path d="M11 15h2a2 2 0 0 0 0-4H9a4 4 0 0 0-3 1l-3 2v5h11l7-5a2 2 0 0 0-2-3l-5 2"/><circle cx="16" cy="5" r="3"/><path d="M16 2v6"/>',
+  funnel: '<path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5z"/>'
 });
 
 let MODE = localStorage.getItem('luvia_pos_mode') === 'map' ? 'map' : 'os';
@@ -203,7 +204,7 @@ function spark(a) {
   return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b" stop-opacity=".22"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs><path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${g})"/><path d="${d}" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 const delta = (a, b) => { const d = b ? Math.round((a - b) / b * 100) : null; return d === null ? '<small class="dl">—</small>' : `<small class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d)} %</small>`; };
-const kpi = (icon, label, val, sub) => `<div class="card kpi c3"><span class="kico">${ic(icon, 22)}</span><div><b>${val}</b><span>${label}</span>${sub}</div></div>`;
+const kpi = (icon, label, val, sub, tone = 'blue') => `<div class="card kpi c2 tone-${tone}"><span class="kico">${ic(icon, 22)}</span><div><b>${val}</b><span>${label}</span>${sub || ''}</div></div>`;
 
 function lineChart(vals, labels) {
   const W = 640, H = 240, L = 34, R = 14, T = 18, B = 28, n = vals.length, mx = Math.max(3, ...vals);
@@ -227,36 +228,38 @@ function donut(rows, cur) {
 async function osDashboard(v) {
   const P = +localStorage.getItem('luvia_os_period') || 7, to = ymd(new Date()), from = addDays(to, -(P - 1)), first = (me.full_name || '').split(' ')[0];
   v.classList.add('dashv');
-  v.innerHTML = `<div class="dh"><div><h1>Bonjour ${esc(first)} 👋</h1><p class="sub">Voici un aperçu de votre activité sur les ${P} derniers jours.</p></div><label class="per">${ic('calendar', 16)}<select id="per" aria-label="Période">${[7, 30, 90].map(n => `<option value="${n}" ${n === P ? 'selected' : ''}>${n} derniers jours</option>`).join('')}</select></label></div><div class="dash" id="dash">${empty('Chargement…')}</div>`;
+  v.innerHTML = `<div class="dh"><div><h1>Bonjour ${esc(first)} 👋</h1><p class="sub">Voici un aperçu de votre activité sur les ${P} derniers jours.</p></div><div class="dh-actions"><label class="per">${ic('calendar', 16)}<select id="per" aria-label="Période">${[7, 30, 90].map(n => `<option value="${n}" ${n === P ? 'selected' : ''}>${n} derniers jours</option>`).join('')}</select></label><button class="btn solid dash-new" data-to="search/hotel">${ic('plus', 16)}Nouvelle réservation</button></div></div><div class="dash" id="dash">${empty('Chargement…')}</div>`;
   $('#per').onchange = e => { localStorage.setItem('luvia_os_period', e.target.value); osDashboard(v); };
-  const [ord, rep, dep] = await Promise.all([api('/orders'), api(`/reports/sales?from=${from}&to=${to}`).catch(() => null), api('/dashboard/departures').catch(() => ({ data: [] }))]);
+  const [ord, rep, dep, quoteResult] = await Promise.all([api('/orders'), api(`/reports/sales?from=${from}&to=${to}`).catch(() => null), api('/dashboard/departures').catch(() => ({ data: [] })), api('/quotes').catch(() => ({ data: [] }))]);
   const o = ord.data, live = o.filter(x => !['cancelled', 'refunded'].includes(x.status)), dk = x => ymd(new Date(x.created_at));
   const inR = (x, a, b) => dk(x) >= a && dk(x) <= b, cur = live.filter(x => inR(x, from, to)), prev = live.filter(x => inR(x, addDays(from, -P), addDays(from, -1)));
-  const cc = (live[0] || {}).currency || 'USD', ds = Array.from({ length: P }, (_, i) => addDays(from, i)), byDay = d => cur.filter(x => dk(x) === d);
+  const currencies = [...new Set(cur.map(x => x.currency).filter(Boolean))], cc = currencies[0] || 'USD', ds = Array.from({ length: P }, (_, i) => addDays(from, i)), byDay = d => cur.filter(x => dk(x) === d);
   const uniq = l => new Set(l.map(x => x.customer_id)).size, owed = live.filter(x => +x.balance_due > 0);
-  const total = sumBy(cur, 'total'), paid = sumBy(cur, 'amount_paid'), rate = total ? Math.round(paid / total * 100) : 0;
+  const summary = rep && rep.summary, amount = value => currencies.length > 1 ? 'Multi-devises' : summary ? moneyR(value || 0, cc) : '—';
   const lab = ds.map(d => { const t = new Date(d + 'T12:00:00'); return P === 7 ? t.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '') : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', ''); });
-  const svc = rep ? rep.byServiceType.filter(r => +r.revenue > 0).map(r => ({ ...r, revenue: +r.revenue })) : [];
+  const svc = rep ? rep.byServiceType.filter(r => r.currency === cc && +r.revenue > 0).map(r => ({ ...r, revenue: +r.revenue })) : [];
+  const quotes = quoteResult.data || [], quoteStages = [['Brouillons', 'draft'], ['Envoyés', 'sent'], ['Acceptés', 'accepted']];
+  const quoteMax = Math.max(1, ...quoteStages.map(([, key]) => quotes.filter(q => q.status === key).length));
+  const pipeline = quoteStages.map(([label, key], i) => {
+    const count = quotes.filter(q => q.status === key).length, pct = Math.round(count / quoteMax * 100);
+    return `<div class="pipe-stage"><span>${label}<b>${count}</b></span><i class="pipe-fill tone-${['violet','orange','green'][i]}" style="--fill:${pct}%"></i></div>`;
+  }).join('');
   const bn = $('#belln'); if (bn) { bn.hidden = !owed.length; bn.textContent = owed.length > 9 ? '9+' : owed.length; }
-  const qa = [['hotel', 'Rechercher un hôtel', 'search/hotel'], ['plane', 'Rechercher un vol', 'search/flight'], ['receipt', 'Relancer les soldes', 'historique'], ['users', 'Gérer mes clients', 'crm']];
-  const quick = [['plane', 'Nouvelle réservation', 'data-to="search/hotel"'], ['users', 'Ajouter un client', 'id="addc"'], ['globe', 'Créer mon site OTA', 'data-soon="Mon OTA"'], ['receipt', 'Voir mes factures', 'data-to="factures"']];
   $('#dash').innerHTML = `
-    ${kpi('plane', 'Réservations', cur.length, delta(cur.length, prev.length), ds.map(d => byDay(d).length))}
-    ${kpi('wallet', 'Chiffre d\'affaires', moneyR(total, cc), delta(total, sumBy(prev, 'total')), ds.map(d => sumBy(byDay(d), 'total')))}
-    ${kpi('users', 'Clients actifs', uniq(cur), delta(uniq(cur), uniq(prev)), ds.map(d => uniq(byDay(d))))}
-    ${kpi('check', 'Taux d\'encaissement', rate + ' %', `<div class="bar" aria-hidden="true"><i style="width:${rate}%"></i></div>`)}
-    <section class="card c5"><header><h3>${ic('trend', 17)}Évolution des réservations</h3></header>${live.length ? lineChart(ds.map(d => byDay(d).length), lab) : empty('Aucun dossier', 'Créez votre première réservation pour voir la courbe.')}</section>
-    <section class="card c4"><header><h3>${ic('plane', 17)}Départs à venir</h3><a class="more" href="#/historique">Voir tout ${ic('arrowRight', 13)}</a></header>${dep.data.length ? dep.data.map(b => `<button class="lr" data-to="historique/${b.order_id}"><span class="tile">${ic(b.service_type === 'hotel' ? 'hotel' : 'plane', 20)}</span><span class="lm"><b>${esc(b.traveler_name || b.order_number)}</b><small>${esc(SERVICE[b.service_type] || '')} · ${day(b.start_date)}${b.provider_reference ? ' · ' + esc(b.provider_reference) : ''}</small></span>${stp(BOOKING, b.status)}</button>`).join('') : empty('Aucun départ programmé', 'Les réservations avec une date de début apparaissent ici.')}</section>
-    <section class="card c3 ai"><header><h3>${ic('sparkles', 17)}Votre assistante IA</h3><em class="soon">Bientôt</em></header><div class="bub"><span class="bot">${ic('sparkles', 16)}</span><p>Bonjour ! Comment puis-je vous aider aujourd'hui ?</p></div><div class="qa">${qa.map(a => `<button data-to="${a[2]}">${ic(a[0], 15)}${a[1]}</button>`).join('')}</div><div class="aiin"><input disabled placeholder="Luvia AI arrive bientôt…" aria-label="Question pour Luvia AI"><button class="send" disabled aria-label="Envoyer">${ic('send', 16)}</button></div></section>
-    <section class="card c3"><header><h3>${ic('pie', 17)}Ventes par service</h3></header>${donut(svc, cc)}</section>
-    <section class="card c4"><header><h3>${ic('history', 17)}Dernières réservations</h3><a class="more" href="#/historique">Voir tout ${ic('arrowRight', 13)}</a></header>${o.length ? o.slice(0, 4).map(x => `<button class="lr" data-to="historique/${x.id}"><span class="av sm">${initials(x)}</span><span class="lm"><b>${nm(x)}</b><small>${esc(x.order_number)}</small></span><span class="amt">${moneyR(x.total, x.currency)}</span>${stp(ORDER, x.status)}</button>`).join('') : empty('Aucun dossier pour le moment', 'Lancez une recherche pour créer votre premier dossier.')}</section>
-    <section class="card c2"><header><h3>Actions rapides</h3></header><div class="qk">${quick.map(a => `<button ${a[2]}>${ic(a[0], 17)}${a[1]}</button>`).join('')}</div></section>
-    <section class="cta c3"><div><h3>Créez votre propre site de réservation en quelques minutes</h3><button data-soon="Mon OTA">Créer mon OTA ${ic('arrowRight', 14)}</button></div></section>`;
+    ${kpi('wallet', 'Chiffre d\'affaires', amount(summary?.revenue), currencies.length > 1 ? '<small class="dl">Totaux séparés par devise dans les rapports</small>' : '', 'orange')}
+    ${kpi('plane', 'Réservations', cur.length, delta(cur.length, prev.length), 'violet')}
+    ${kpi('users', 'Clients actifs', uniq(cur), delta(uniq(cur), uniq(prev)), 'blue')}
+    ${kpi('creditCard', 'Encaissé', amount(summary?.collected), '', 'green')}
+    ${kpi('receiptText', 'Soldes à relancer', owed.length, '', 'rose')}
+    ${kpi('calendarClock', 'Départs à venir', dep.data.length, '', 'teal')}
+    <section class="card c8 sales"><header><div><h3>${ic('trend', 17)}Activité des réservations</h3><p class="card-sub">Dossiers créés par jour sur la période sélectionnée</p></div><a class="more" href="#/historique">Voir les réservations ${ic('arrowRight', 13)}</a></header>${live.length ? lineChart(ds.map(d => byDay(d).length), lab) : empty('Aucun dossier', 'Créez votre première réservation pour voir la courbe.')}</section>
+    <section class="card c4"><header><div><h3>${ic('plane', 17)}Départs à venir</h3><p class="card-sub">Réservations avec une date de début</p></div><a class="more" href="#/historique">Tout voir ${ic('arrowRight', 13)}</a></header>${dep.data.length ? dep.data.slice(0, 4).map(b => `<button class="lr" data-to="historique/${b.order_id}"><span class="tile">${ic(b.service_type === 'hotel' ? 'hotel' : 'plane', 20)}</span><span class="lm"><b>${esc(b.traveler_name || b.order_number)}</b><small>${esc(SERVICE[b.service_type] || '')} · ${day(b.start_date)}${b.provider_reference ? ' · ' + esc(b.provider_reference) : ''}</small></span>${stp(BOOKING, b.status)}</button>`).join('') : empty('Aucun départ programmé', 'Les réservations avec une date de début apparaissent ici.')}</section>
+    <section class="card c4 pipeline"><header><div><h3>${ic('funnel', 17)}Pipeline des devis</h3><p class="card-sub">Suivi des propositions clients</p></div><a class="more" href="#/devis">Voir les devis ${ic('arrowRight', 13)}</a></header>${quotes.length ? `<div class="pipe-total"><b>${quotes.length}</b><span>devis dans votre agence</span></div><div class="pipe">${pipeline}</div>` : empty('Aucun devis', 'Les propositions créées apparaîtront ici.')}</section>
+    <section class="card c5"><header><div><h3>${ic('history', 17)}Réservations récentes</h3><p class="card-sub">Derniers dossiers enregistrés</p></div><a class="more" href="#/historique">Tout voir ${ic('arrowRight', 13)}</a></header>${o.length ? o.slice(0, 4).map(x => `<button class="lr" data-to="historique/${x.id}"><span class="av sm">${initials(x)}</span><span class="lm"><b>${nm(x)}</b><small>${esc(x.order_number)}</small></span><span class="amt">${moneyR(x.total, x.currency)}</span>${stp(ORDER, x.status)}</button>`).join('') : empty('Aucun dossier pour le moment', 'Lancez une recherche pour créer votre premier dossier.')}</section>
+    <section class="card c3"><header><div><h3>${ic('pie', 17)}Ventes par service</h3><p class="card-sub">Montants en ${cc}</p></div><a class="more" href="#/historique">Voir les dossiers ${ic('arrowRight', 13)}</a></header>${currencies.length > 1 ? empty('Plusieurs devises', 'Consultez les rapports par devise pour comparer les ventes.') : donut(svc, cc)}</section>`;
   v.onclick = e => {
     const t = e.target.closest('[data-to]'), so = e.target.closest('[data-soon]');
     if (t && !t.closest('#side')) go(t.dataset.to);
     else if (so) toast(so.dataset.soon + ' : bientôt disponible');
-    else if (e.target.closest('#addc')) ask('Nouveau client', [{ n: 'firstName', l: 'Prénom', req: 1 }, { n: 'lastName', l: 'Nom', req: 1 }, { n: 'phone', l: 'Téléphone / WhatsApp' }, { n: 'email', l: 'E-mail', t: 'email' }],
-      async b => { await send('/customers', b); customersCache = null; toast('Client ajouté'); osDashboard(v); });
   };
 }
