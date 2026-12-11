@@ -31,32 +31,32 @@
       <span class="agent-tag">${state}</span>
     </article>`;
   const emptyPanel = (title, copy) => `
-    <div class="agent-empty"><span>${agentIcon('inbox',25)}</span><h3>${title}</h3><p>${copy}</p></div>`;
+    <div class="agent-empty"><span>${agentIcon('mail',25)}</span><h3>${title}</h3><p>${copy}</p></div>`;
 
   VIEWS['agent-overview'] = async v => {
     v.innerHTML = agentHead('Luvia Agent', 'Votre copilote opérationnel pour traiter les demandes, suivre les dossiers et réduire les tâches répétitives.') + `
       <section class="agent-hero">
         <div class="agent-hero-copy"><span class="agent-kicker">VOTRE COPILOTE D’AGENCE</span><h2>Moins de tâches répétitives.<br><em>Plus de contrôle sur chaque dossier.</em></h2>
           <p>Luvia Agent prépare et recommande. Votre équipe garde la main sur les décisions sensibles et les engagements financiers.</p>
-          <div class="agent-hero-actions"><button class="btn solid" type="button" data-agent-nav="agent-automations">Explorer les automatisations ${agentIcon('arrow-right',15)}</button><span class="agent-muted">Moteur IA : connexion à configurer</span></div>
+          <div class="agent-hero-actions"><button class="btn solid" type="button" data-agent-nav="agent-automations">Explorer les automatisations ${agentIcon('arrowRight',15)}</button><span class="agent-muted">Moteur IA : connexion à configurer</span></div>
         </div>
         <div class="agent-orbit"><div class="agent-orbit-ring"></div><div class="agent-orbit-core">${agentIcon('sparkles',34)}</div><span class="agent-orbit-node node-a">${agentIcon('mail',17)}</span><span class="agent-orbit-node node-b">${agentIcon('plane',17)}</span><span class="agent-orbit-node node-c">${agentIcon('file-text',17)}</span></div>
       </section>
       <div class="agent-section-title"><div><span class="agent-eyebrow">PHASE 1 · MAINTENANT</span><h2>Capacités du copilote</h2></div><span class="agent-muted">Actions supervisées</span></div>
       <div class="agent-cap-grid">
-        ${agentCard('bell-ring','Suivi des dossiers & alertes','Repérer les changements de vols, les annulations et les échéances tarifaires.')}
-        ${agentCard('messages-square','Inbox & CRM','Résumer les échanges, extraire les besoins et préparer des réponses.')}
-        ${agentCard('chart-no-axes-combined','Veille tarifaire','Surveiller les tarifs et proposer des ajustements selon vos règles.')}
-        ${agentCard('file-check','Devis & documents','Préparer des propositions et détecter les informations manquantes.')}
+        ${agentCard('bell','Suivi des dossiers & alertes','Repérer les changements de vols, les annulations et les échéances tarifaires.')}
+        ${agentCard('chat','Inbox & CRM','Résumer les échanges, extraire les besoins et préparer des réponses.')}
+        ${agentCard('chart','Veille tarifaire','Surveiller les tarifs et proposer des ajustements selon vos règles.')}
+        ${agentCard('fileText','Devis & documents','Préparer des propositions et détecter les informations manquantes.')}
       </div>
       <div class="agent-lower-grid">
-        <section class="agent-panel"><header><div><span class="agent-eyebrow">CIRCUIT DE VALIDATION</span><h2>Comment l’agent intervient</h2></div>${agentIcon('shield-check',20)}</header>
+        <section class="agent-panel"><header><div><span class="agent-eyebrow">CIRCUIT DE VALIDATION</span><h2>Comment l’agent intervient</h2></div>${agentIcon('shieldCheck',20)}</header>
           <div class="agent-steps"><div><b>01</b><span><strong>Analyser</strong><small>Comprendre la demande et le contexte du dossier.</small></span></div><div><b>02</b><span><strong>Préparer</strong><small>Proposer une action avec les éléments justificatifs.</small></span></div><div><b>03</b><span><strong>Faire valider</strong><small>L’agence confirme avant toute action sensible.</small></span></div><div><b>04</b><span><strong>Tracer</strong><small>Conserver l’historique de la décision et de son résultat.</small></span></div></div>
         </section>
-        <section class="agent-panel agent-governance"><header><div><span class="agent-eyebrow">GOUVERNANCE</span><h2>Humain aux commandes</h2></div>${agentIcon('lock-keyhole',20)}</header>
+        <section class="agent-panel agent-governance"><header><div><span class="agent-eyebrow">GOUVERNANCE</span><h2>Humain aux commandes</h2></div>${agentIcon('lock',20)}</header>
           <p>Aucune réservation, modification de marge, dépense ou communication engageante ne doit être exécutée sans permission explicite et règle de validation.</p>
           <ul><li>Permissions par rôle</li><li>Seuils financiers configurables</li><li>Validation avant action sensible</li><li>Journal d’activité vérifiable</li></ul>
-          <button class="btn" type="button" data-agent-nav="agent-settings">Configurer les règles ${agentIcon('arrow-right',14)}</button>
+          <button class="btn" type="button" data-agent-nav="agent-settings">Configurer les règles ${agentIcon('arrowRight',14)}</button>
         </section>
       </div>
       <section class="agent-roadmap"><div><span class="agent-eyebrow">PHASE 2 · PLUS TARD</span><h2>Vers une autonomie opérationnelle gouvernée</h2><p>Rebooking, repricing, relances commerciales, prévisions financières et coordination d’agents spécialisés.</p></div><span class="agent-roadmap-pill">Roadmap</span></section>`;
@@ -75,8 +75,8 @@
       <div class="agent-automation-list">
         <article><span class="agent-cap-icon">${agentIcon('mail',20)}</span><div><h3>Demande client → devis</h3><p>Extraire les besoins d’un message, créer un lead et préparer une proposition.</p><small>Inbox · CRM · Devis</small></div><span class="agent-tag">À connecter</span></article>
         <article><span class="agent-cap-icon">${agentIcon('plane',20)}</span><div><h3>Surveillance après réservation</h3><p>Repérer les perturbations et les échéances importantes d’un dossier.</p><small>Vols · Hôtels · Alertes</small></div><span class="agent-tag">À connecter</span></article>
-        <article><span class="agent-cap-icon">${agentIcon('tags',20)}</span><div><h3>Veille tarifaire</h3><p>Comparer les tarifs éligibles et signaler les opportunités de prix.</p><small>Inventaire · Tarification</small></div><span class="agent-tag">À connecter</span></article>
-        <article><span class="agent-cap-icon">${agentIcon('file-check',20)}</span><div><h3>Contrôle des dossiers</h3><p>Vérifier la cohérence des dates et les pièces nécessaires avant départ.</p><small>Documents · Départs</small></div><span class="agent-tag">À connecter</span></article>
+        <article><span class="agent-cap-icon">${agentIcon('receipt',20)}</span><div><h3>Veille tarifaire</h3><p>Comparer les tarifs éligibles et signaler les opportunités de prix.</p><small>Inventaire · Tarification</small></div><span class="agent-tag">À connecter</span></article>
+        <article><span class="agent-cap-icon">${agentIcon('fileText',20)}</span><div><h3>Contrôle des dossiers</h3><p>Vérifier la cohérence des dates et les pièces nécessaires avant départ.</p><small>Documents · Départs</small></div><span class="agent-tag">À connecter</span></article>
       </div>
       <p class="agent-note">${agentIcon('info',16)} Ces modèles décrivent la cible fonctionnelle. Ils ne sont pas encore activés et ne déclenchent aucune action réelle.</p>`;
   };
@@ -99,6 +99,6 @@
         <section class="agent-panel"><span class="agent-eyebrow">AUTORISATIONS</span><h2>Actions permises</h2><p>Chaque capacité devra être accordée explicitement à l’agent et limitée par rôle.</p><div class="agent-setting-row"><span>Lire les dossiers et réservations</span><b>À définir</b></div><div class="agent-setting-row"><span>Créer des brouillons de devis</span><b>À définir</b></div><div class="agent-setting-row"><span>Envoyer des messages clients</span><b>Validation requise</b></div><div class="agent-setting-row"><span>Confirmer ou modifier une réservation</span><b>Validation requise</b></div></section>
         <section class="agent-panel"><span class="agent-eyebrow">GARDE-FOUS FINANCIERS</span><h2>Seuils & plafonds</h2><p>Les seuils seront configurables par agence et contrôlés côté serveur.</p><div class="agent-setting-row"><span>Plafond par transaction</span><b>Non défini</b></div><div class="agent-setting-row"><span>Variation maximale de marge</span><b>Non définie</b></div><div class="agent-setting-row"><span>Politique d’annulation</span><b>Non définie</b></div><div class="agent-setting-row"><span>Approbation humaine</span><b>Obligatoire</b></div></section>
       </div>
-      <p class="agent-note">${agentIcon('shield-check',16)} Les règles affichées sont des exigences de conception. Leur application réelle nécessitera des contrôles API et des journaux côté serveur.</p>`;
+      <p class="agent-note">${agentIcon('shieldCheck',16)} Les règles affichées sont des exigences de conception. Leur application réelle nécessitera des contrôles API et des journaux côté serveur.</p>`;
   };
 })();
