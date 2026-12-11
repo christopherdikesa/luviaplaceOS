@@ -132,10 +132,10 @@ function buildSide(){
     </section>`;
   };
   const s=$('#side');
-  s.innerHTML=`<div class="sb-head"><a class="sb-brand" href="#/dashboard"><img src="/pos/icon.svg" width="32" height="32" alt=""><span><b>Luvia</b><small>Agency OS</small></span></a>
+  s.innerHTML=`<div class="sb-head"><a class="sb-brand" href="#/dashboard"><img src="/pos/icon.svg" width="32" height="32" alt=""><span><b>luviaOS</b><small>Travel Agency Workspace</small></span></a>
       <button id="side-mode" class="side-mode" type="button" aria-label="${sidebarModeLabel()}" title="${sidebarModeLabel()}">${ic('panelLeft',18)}</button></div>
     <nav class="sb-nav" aria-label="Navigation principale">
-      <button class="sb-ai-shortcut" type="button" disabled aria-disabled="true" title="Assistante IA : bientôt disponible">${ic('sparkles',18)}<span>Assistante IA</span><small>À venir</small></button>
+      <button class="sb-ai-shortcut" type="button" data-to="agent-overview" title="Ouvrir Luvia Agent">${ic('sparkles',18)}<span>Luvia Agent</span><small>Copilote</small></button>
       ${NAV_SECTIONS.map(sectionHTML).join('')}
     </nav>
     <div class="sb-up">${ic('crown',17)}<b>Luvia Business</b><p>Des outils pour développer votre agence.</p><button class="sb-cta" type="button" disabled aria-disabled="true">Découvrir les offres ${ic('arrowRight',14)}</button></div>
@@ -201,7 +201,7 @@ let sparkId = 0;
 function spark(a) {
   const W = 96, H = 38, mx = Math.max(...a, 1), n = a.length, g = 'sg' + (++sparkId);
   const d = a.map((v, i) => (i ? 'L' : 'M') + (n > 1 ? i * W / (n - 1) : W / 2).toFixed(1) + ' ' + (H - 4 - (H - 8) * v / mx).toFixed(1)).join('');
-  return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b" stop-opacity=".22"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs><path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${g})"/><path d="${d}" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b" stop-opacity=".22"/><stop offset="1" stop-color="#8b45c1" stop-opacity="0"/></linearGradient></defs><path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${g})"/><path d="${d}" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 const delta = (a, b) => { const d = b ? Math.round((a - b) / b * 100) : null; return d === null ? '<small class="dl">—</small>' : `<small class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d)} %</small>`; };
 const kpi = (icon, label, val, sub, tone = 'blue') => `<div class="card kpi c2 tone-${tone}"><span class="kico">${ic(icon, 22)}</span><div><b>${val}</b><span>${label}</span>${sub || ''}</div></div>`;
