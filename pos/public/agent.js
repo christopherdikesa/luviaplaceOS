@@ -3,7 +3,7 @@
 (() => {
   if (!Array.isArray(NAV_SECTIONS) || !VIEWS) return;
 
-  NAV_SECTIONS.push({
+  NAV_SECTIONS.splice(Math.max(0, NAV_SECTIONS.findIndex(s => s.id === 'customers') + 1), 0, {
     id: 'luvia-agent',
     icon: 'sparkles',
     title: 'Luvia Agent',
